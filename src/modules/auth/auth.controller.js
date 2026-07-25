@@ -1,6 +1,7 @@
 // Controller For User Authentication
 
-import { authenticateUser, registerUser } from "./auth.service.js";
+import { AppError } from "../../common/errors/AppError.js";
+import { authenticateUser, getCurrentUser, registerUser } from "./auth.service.js";
 
 // Only For Testing // Server Ping
 export const checkConnection = (req, res) => {
@@ -13,13 +14,6 @@ export const checkConnection = (req, res) => {
 export const createUser = async (req, res, next) => {
     try {
         const user = req.body;
-        console.log(user);
-        if (!user) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid User Data"
-            });
-        }
         const result = await registerUser(user);
         res.status(201).json({
             success: true,
@@ -49,8 +43,9 @@ export const login = async (req, res, next) => {
             path: "/auth/refresh-token",
             maxAge: 30 * 24 * 60 * 1000
         });
-        res.status(201).json({
+        res.status(200).json({
             success: true,
+            message: "User logged in successfully",
             data: user
         });
     } catch (error) {
@@ -69,6 +64,12 @@ export const login = async (req, res, next) => {
  */
 export const me = async (req, res, next) => {
     try {
+        const { id } = req.user;
+        const fetchedUser = await getCurrentUser(id);
+        res.status(200).json({
+            success: true,
+            data: fetchedUser
+        });
 
     } catch (error) {
         next(error);

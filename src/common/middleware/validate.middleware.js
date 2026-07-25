@@ -5,13 +5,14 @@ export const validate = (schema) => async (req, res, next) => {
         req.body = result;
         next();
     } catch (error) {
-        return res.status(400).json({ 
+        console.log(error);
+        return res.status(400).json({
             success: false,
             message: "Validation Failed",
-            error: error.errors.map((err) => ({
+            error: error.issues.map((err) => ({
                 field: err.path.join("."),
                 message: err.message
             }))
-         });
+        });
     }
 };

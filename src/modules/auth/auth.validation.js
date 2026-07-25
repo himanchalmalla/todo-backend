@@ -12,6 +12,6 @@ export const registerUserValidation = z.object({
     interests: z.array(z.string()).min(1, "At least one interest is required"),
     profileImage: z.string().optional(),
     job: z.string().min(2, "Job must be at least 2 characters long").max(20),
-    email: z.string().email("Invalid email address"),
+    email: z.string().min(1, "Email is required").email("Invalid email address"),
     password: z.string().min(8, "Password must be at least 8 characters long").max(20),
 });

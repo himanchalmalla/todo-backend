@@ -1,7 +1,7 @@
 import { ConflictError } from "./ConflictError.js";
 
 export class EmailAlreadyExistsError extends ConflictError {
-    constructor(message) {
-        super("Email Already Exists", 409);
+    constructor(message = "Email Already Exists") {
+        super(message, 409);
     }
 }

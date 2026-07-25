@@ -7,7 +7,13 @@ export const createUser = async (user) => await User.create(user);
 
 const checkUserAlreadyExists = async (email) => await User.findOne({ email });
 
-export const findUserByEmail = async (email) => await User.findOne({ email });
+export const findUserByEmail = async (email, includePassword = false) => {
+    const query = User.findOne({ email });
+    if (includePassword) {
+        query.select("+password");
+    };
+    return await query;
+}
 
 export const findUserById = async (id) => await User.findById(id);
 

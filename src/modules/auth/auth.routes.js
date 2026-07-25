@@ -2,7 +2,7 @@
 
 // Imports
 import express from 'express';
-import { validate } from '../../common/middleware/validate.js';
+import { validate } from '../../common/middleware/validate.middleware.js';
 import { registerUserValidation } from './auth.validation.js';
 import { checkConnection, createUser, login, me } from './auth.controller.js';
 import authMiddleware from '../../common/middleware/auth.middleware.js';
@@ -11,6 +11,7 @@ const router = express.Router();
 
 /**Public Routes */
 router.get('/', checkConnection);
+
 router.post(
     '/register',
     validate(registerUserValidation),
