@@ -1,7 +1,7 @@
 // Controller For User Authentication
 
 import { AppError } from "../../common/errors/AppError.js";
-import { authenticateUser, getCurrentUser, registerUser } from "./auth.service.js";
+import { authenticateUser, getCurrentUser, handleRefreshToken, registerUser } from "./auth.service.js";
 
 // Only For Testing // Server Ping
 export const checkConnection = (req, res) => {
@@ -40,7 +40,6 @@ export const login = async (req, res, next) => {
             httpOnly: true,
             secure: false,
             sameSite: "strict",
-            path: "/auth/refresh-token",
             maxAge: 30 * 24 * 60 * 1000
         });
         res.status(200).json({
@@ -74,4 +73,39 @@ export const me = async (req, res, next) => {
     } catch (error) {
         next(error);
     }
+}
+
+export const updateToken = async (req, res, next) => {
+    try {
+        const { accessToken, refreshToken } = req.cookies;
+        const { accessToken: newAccessToken, refreshToken: newRefreshToken } = await handleRefreshToken(refreshToken);
+        res.cookie("accessToken", newAccessToken, {
+            httpOnly: true,
+            secure: false,
+            sameSite: "strict",
+            maxAge: 30 * 24 * 60 * 1000
+        });
+        res.cookie("refreshToken", newRefreshToken, {
+            httpOnly: true,
+            secure: false,
+            sameSite: "strict",
+            path: "/auth/refresh-token",
+            maxAge: 30 * 24 * 60 * 1000
+        });
+        res.status(200).json({ success: true, message: "Re-authenticated", });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const logout = async (req, res, next) => {
+    const { accessToken, refreshToken } = req.cookies;
+    try {
+        res.clearCookie("accessToken", { httpOnly: true, secure: false, sameSite: "strict" });
+        res.clearCookie("refreshToken", { httpOnly: true, secure: false, sameSite: "strict", path: "/auth/refresh-token" });
+        res.status(200).json({ success: true, message: "User logged out successfully" });
+    } catch (error) {
+        next(error);
+    }
+
 }

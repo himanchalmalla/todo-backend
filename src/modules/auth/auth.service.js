@@ -37,8 +37,8 @@ export const authenticateUser = async (credentials) => {
         throw new UnAuthorizedError("Invalid Email/Password");
     }
 
-    const accessToken = await jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "15m" });
-    const refreshToken = await jwt.sign({ id: user._id }, process.env.JWT_REFRESH_SECRET, { expiresIn: "30d" });
+    const accessToken = await jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "5m" });
+    const refreshToken = await jwt.sign({ id: user._id }, process.env.JWT_REFRESH_SECRET, { expiresIn: "2d" });
     const { password: _, ...userWithoutPassword } = user.toObject();
     return { user: userWithoutPassword, accessToken, refreshToken };
 
@@ -55,4 +55,15 @@ export const getCurrentUser = async (id) => {
     }
     const { password, ...rest } = result._doc;
     return rest;
+}
+
+export const handleRefreshToken = async (refreshToken) => {
+    const decoded = await jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    const user = await userRepository.findUserById(decoded.id);
+    if (!user) {
+        throw new UnAuthorizedError("User not found");
+    }
+    const accessToken = await jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "5m" });
+    const newRefreshToken = await jwt.sign({ id: user._id }, process.env.JWT_REFRESH_SECRET, { expiresIn: "2d" });
+    return { accessToken, newRefreshToken };
 }
