@@ -1,19 +1,25 @@
 import express from 'express'
-import { addTask, addTaskCancelledReason, getTask, updatePriorityStatus, updateProgressStatus, updateTask, viewTask } from './todos.controller';
+import { addTask, addTaskCancelledReason, getAllTask, taskByDate, taskDetail, updatePriorityStatus, updateProgressStatus, updateTask } from './todos.controller.js';
+import { validate } from '../../common/middleware/validate.middleware.js';
+import { createTaskSchema } from './todo.validation.js';
 
 const router = express.Router();
 
 
-router.post('/add', addTask);
+router.post('/add', validate(createTaskSchema), addTask);
 
-router.put('/update', updateTask);
+router.put('/update/:id', validate(createTaskSchema), updateTask);
 
-router.get('/view', getTask);
+router.get('/history', getAllTask)
 
-router.get('/view/:id', viewTask);
+router.get('/:date', taskByDate);
 
-router.put('/update/priority-status', updatePriorityStatus);
+router.get('/:id', taskDetail);
 
-router.patch('/update/task-progress', updateProgressStatus);
+router.put('/priority-status/:id', updatePriorityStatus);
 
-router.patch('/add/task-cancelled-reason', addTaskCancelledReason);
+router.put('/task-progress/:id', updateProgressStatus);
+
+router.put('/task-cancelled-reason/:id', addTaskCancelledReason);
+
+export default router;

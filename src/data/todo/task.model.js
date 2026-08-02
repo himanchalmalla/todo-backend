@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import userModel from "../user/user.model";
+import userModel from "../user/user.model.js";
 
 
 const taskSchema = new mongoose.Schema({
@@ -48,12 +48,17 @@ const taskSchema = new mongoose.Schema({
     },
     cancelledAt: {
         type: Date,
-        required: () => this.isCancelled && this.taskStatus === "CANCELLED",
+        required: function () {
+            return this.isCancelled && this.taskStatus === "CANCELLED";
+        },
     },
+
     reasonOfCancel: {
         type: String,
-        required: () => this.isCancelled && this.taskStatus === "CANCELLED",
         trim: true,
+        required: function () {
+            return this.isCancelled && this.taskStatus === "CANCELLED";
+        },
     },
 
 

@@ -2,7 +2,7 @@ import Task from "./task.model.js"
 
 export const create = async (task) => await Task.create(task);
 
-export const update = async (id, task) => await Task.findByIdAndUpdate(id, task);
+export const update = async (id, task) => await Task.findByIdAndUpdate(id, task, { new: true });
 
 export const get = async (page, limit, userId) => {
     const skip = (page - 1) * limit;
