@@ -104,8 +104,9 @@ export const updateProgressStatus = async (req, res, next) => {
     try {
         const { id } = req.params;
         const data = req.body;
-        const { status } = data;
-        const task = await progressStatusUpdate(id, status)
+        const { status, reasonOfCancel } = data;
+        console.log(status, reasonOfCancel)
+        const task = await progressStatusUpdate(id, status, reasonOfCancel)
         return res.status(200).json({
             status: "success",
             message: "Task Priority Updated Successfully",

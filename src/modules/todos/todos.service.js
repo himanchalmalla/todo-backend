@@ -43,7 +43,7 @@ export const priorityStatusUpdate = async (taskId, priority) => {
     return await update(taskId, payload)
 }
 
-export const progressStatusUpdate = async (taskId, status) => {
+export const progressStatusUpdate = async (taskId, status, reasonOfCancel) => {
     const task = await getDetail(taskId)
     if (!task) throw new NotFoundError("Task Not Found");
     if (task.taskPriority === "CANCELLED" && priority !== "CANCELLED") throw new ForbiddenError("Task is already cancelled not allowed to update progress")
@@ -57,6 +57,7 @@ export const progressStatusUpdate = async (taskId, status) => {
     }
     if (status === "CANCELLED") {
         payload.isCancelled = true,
+            payload.reasonOfCancel = reasonOfCancel,
             payload.cancelledAt = new Date();
     }
     return await update(taskId, payload)
